@@ -1,0 +1,4 @@
+﻿Employee: Michael Johnson
+Phone: 010-1234-1234
+Email: michael@test.com
+SSN: 123-45-6789

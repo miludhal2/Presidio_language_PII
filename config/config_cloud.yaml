@@ -1,0 +1,133 @@
+# PII Detection POC Configuration
+
+# Azure AI PII Detection Container Configuration
+azure_pii_detection:
+  # Endpoint for the on-premises Azure AI PII Detection container
+  endpoint: "http://localhost:5000"
+  
+  # API key from Azure Language Service (required for container licensing)
+  # Your Azure Language Service credentials
+  api_key: "a627220806f14e26b9d17f3fba0dc523"
+  
+  # Azure Language Service endpoint for billing
+  azure_endpoint: "https://odyssey-language.cognitiveservices.azure.com/"
+  
+  # Azure region
+  azure_region: "eastus"
+  
+  # Confidence threshold for PII detection (0.0 - 1.0)
+  confidence_threshold: 0.7
+  
+  # Categories to exclude from anonymization (non-sensitive, causes false positives)
+  exclude_categories:
+    - "PersonType"
+    - "Organization"
+  
+  # Request timeout in seconds
+  timeout_seconds: 30
+
+# Microsoft Presidio Configuration
+presidio:
+  # Presidio Analyzer service URL
+  analyzer_url: "http://localhost:3000"
+  
+  # Presidio Anonymizer service URL
+  anonymizer_url: "http://localhost:3001"
+  
+  # Request timeout in seconds
+  timeout_seconds: 30
+
+# FastAPI Application Configuration
+api:
+  # Server host (0.0.0.0 for all interfaces, 127.0.0.1 for localhost only)
+  host: "0.0.0.0"
+  
+  # Server port
+  port: 8000
+  
+  # Enable development mode (auto-reload, debug logging)
+  debug: true
+
+# Logging Configuration
+logging:
+  # Logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL)
+  level: "INFO"
+  
+  # Log format for console/file output
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # Log file path
+  file: "logs/app.log"
+  
+  # Enable JSON formatted logs (better for log analysis)
+  json_format: false
+  
+  # Maximum log file size in bytes (10MB default)
+  max_file_size: 10485760
+  
+  # Number of backup log files to keep
+  backup_count: 5
+
+# File Storage Configuration
+storage:
+  # Directory for uploaded files (temporary storage)
+  upload_dir: "uploads"
+  
+  # Directory for processing results
+  results_dir: "results"
+  
+  # Maximum file size in MB
+  max_file_size_mb: 100
+  
+  # Automatically clean up files older than X days
+  cleanup_days: 7
+
+# Processing Configuration
+processing:
+  # Maximum number of concurrent document processing jobs
+  max_concurrent_jobs: 3
+  
+  # Processing timeout per document (in minutes)
+  document_timeout_minutes: 10
+  
+  # Enable detailed processing metrics
+  enable_metrics: true
+
+# Security Configuration (POC settings - enhance for production)
+security:
+  # Enable CORS (Cross-Origin Resource Sharing)
+  enable_cors: true
+  
+  # Allowed CORS origins (use specific domains in production)
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8080"
+  
+  # Enable request rate limiting (requests per minute per IP)
+  enable_rate_limiting: false
+  rate_limit_per_minute: 60
+
+# Container Health Check Configuration
+health_check:
+  # Interval for checking container health (seconds)
+  check_interval: 30
+  
+  # Number of failed checks before marking as unhealthy
+  failure_threshold: 3
+  
+  # Timeout for individual health checks
+  timeout_seconds: 10
+
+# Development/POC specific settings
+poc_settings:
+  # Enable detailed error messages (disable in production)
+  verbose_errors: true
+  
+  # Enable API documentation endpoints (/docs, /redoc)
+  enable_docs: true
+  
+  # Log all API requests and responses (disable in production)
+  log_requests: true
+  
+  # Keep processed files for debugging (disable in production)
+  keep_processed_files: true

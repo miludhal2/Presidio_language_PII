@@ -1,0 +1,75 @@
+# PII Detection POC - Docker Compose (Fully Containerized)
+#
+# Runs all three services locally:
+#   1. Azure AI Language PII Detection Container (port 5000)
+#   2. Presidio Analyzer (port 3000)
+#   3. Presidio Anonymizer (port 3001)
+#
+# Usage:
+#   docker-compose up -d
+#   docker-compose down
+#
+# Prerequisites:
+#   - Docker Desktop running
+#   - Azure Language resource (for billing/licensing only - your text data stays local)
+#
+# Configure your Azure credentials below before running.
+
+version: '3.8'
+
+services:
+  # Azure AI Language PII Detection - runs locally, phones home only for billing
+  azure-pii:
+    image: mcr.microsoft.com/azure-cognitive-services/textanalytics/pii:latest
+    platform: linux/amd64
+    container_name: pii-poc-azure-pii
+    ports:
+      - "5000:5000"
+    environment:
+      - Eula=accept
+      - Billing=${AZURE_BILLING_ENDPOINT:-https://odyssey-language.cognitiveservices.azure.com/}
+      - ApiKey=${AZURE_API_KEY:-a627220806f14e26b9d17f3fba0dc523}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - pii-network
+
+  # Presidio Analyzer - NLP-based PII entity recognition
+  presidio-analyzer:
+    image: mcr.microsoft.com/presidio-analyzer:2.2.354
+    container_name: pii-poc-presidio-analyzer
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - pii-network
+
+  # Presidio Anonymizer - replaces detected PII with tags
+  presidio-anonymizer:
+    image: mcr.microsoft.com/presidio-anonymizer:2.2.354
+    container_name: pii-poc-presidio-anonymizer
+    ports:
+      - "3001:3000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - pii-network
+
+networks:
+  pii-network:
+    name: pii-detection-network
+    driver: bridge

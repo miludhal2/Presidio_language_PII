@@ -1,0 +1,63 @@
+# PII Detection POC - Essential Python Requirements
+# 
+# Minimal dependencies needed for the POC to work
+# Compatible with Windows ARM64 without C++ Build Tools
+# Install using: pip install -r requirements.txt
+
+# Core FastAPI framework and ASGI server (without httptools)
+fastapi>=0.100.0
+uvicorn>=0.23.0
+
+# HTTP client for container communication (use httpx instead of aiohttp)
+httpx>=0.24.0
+
+# Configuration management
+PyYAML>=6.0
+pydantic>=2.0.0
+
+# Document processing libraries
+PyPDF2>=3.0.0                   # PDF text extraction
+python-docx>=1.0.0             # DOCX document processing
+python-multipart>=0.0.6        # File upload support
+
+# Additional dependencies for FastAPI and async operations
+typing-extensions>=4.0.0
+anyio>=3.0.0                    # Async I/O support
+sniffio>=1.0.0                  # Async library detection
+
+# For improved compatibility
+certifi                         # SSL certificate bundle
+idna                           # Internationalized domain names
+
+# Optional: Enhanced document processing
+# Uncomment if you need more advanced document processing
+# textract==1.6.5               # Enhanced text extraction
+# pandas==2.1.4                 # Data manipulation (if processing CSV/Excel)
+# openpyxl==3.1.2              # Excel file support
+
+# Optional: Performance monitoring
+# Uncomment for production monitoring
+# prometheus-client==0.19.0     # Metrics collection
+# psutil==5.9.6                 # System monitoring
+
+# Optional: Database support (for future enhancements)
+# Uncomment if you want to add database support
+# asyncpg==0.29.0               # PostgreSQL async driver
+# databases[postgresql]==0.8.0  # Database abstraction
+# alembic==1.13.1               # Database migrations
+
+# Optional: Advanced logging and APM
+# Uncomment for production observability
+# azure-applicationinsights==0.11.10  # Azure Application Insights
+# opencensus-ext-azure==1.1.13       # Azure monitoring integration
+
+# Windows-specific dependencies (if needed)
+# pywin32==306                   # Windows API access (if running Windows services)
+
+# Container and Azure SDK (optional for enhanced Azure integration)
+# azure-identity==1.15.0        # Azure authentication
+# azure-keyvault-secrets==4.7.0 # Azure Key Vault integration
+# azure-ai-textanalytics==5.3.0 # Direct Azure AI integration (alternative to container)
+
+# Note: Some imports might show as unresolved in development environments
+# This is normal until the packages are installed via pip install -r requirements.txt

@@ -1,0 +1,7 @@
+{
+  "document": "AT1347251068186p8",
+  "page": 1,
+  "file_type": "word",
+  "summary": "Certificate of Analysis dated September 10, 2012 for item \"LANEIGE SKIN CARE AD(2005) FRAGRANCE (4612989)\". Purpose: chemical/physical description and specification of the fragrance sample. Key findings/specifications: appearance = Clear Liquid; color = Yellow; odor = Citrus Floral. Specific gravity = 0.944 – 0.964 (reported as \"D 0.944 ~ 0.964\"). Refractive index = 1.464 – 1.484 (reported as \"N 1.464 ~ 1.484 D\"). Statement: \"We hereby certify that the above are true and correct.\" Document signed/issued by MANAGER, LAB. OF PERFUMERY Seo, Hyung Jye. , 010-1234-1234",
+  "timestamp": "2026-02-03T10:27:34.869351"
+}

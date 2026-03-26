@@ -1,0 +1,29 @@
+Employee Information - CONFIDENTIAL
+
+Name: Michael Johnson
+Employee ID: EMP-2024-0456
+Department: Information Technology
+Position: Senior Software Developer
+
+Contact Information:
+Email: michael.johnson@company.com
+Phone: (312) 555-0198
+Emergency Contact: Lisa Johnson (spouse) - (312) 555-0199
+
+Personal Details:
+SSN: 456-78-9012
+Date of Birth: July 22, 1988
+Address: 2847 Oak Street, Chicago, IL 60614
+
+Banking Information (for direct deposit):
+Bank: Chicago National Bank
+Account Number: 1122334455
+Routing Number: 071923456
+
+Insurance Information:
+Health Insurance ID: HIB-789456123
+Policy Number: POL-2024-8901
+
+This is a sample HR document that contains sensitive employee information
+that should be detected and anonymized before being processed by any
+AI or machine learning systems.

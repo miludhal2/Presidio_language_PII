@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PII Detection & Anonymization</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #0078d4, #005a9e);
+            color: white;
+            padding: 24px 40px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .header h1 { font-size: 24px; font-weight: 600; }
+        .header p { font-size: 14px; opacity: 0.85; margin-top: 4px; }
+
+        .container {
+            max-width: 900px;
+            margin: 32px auto;
+            padding: 0 20px;
+        }
+
+        /* Upload Area */
+        .upload-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .drop-zone {
+            border: 2px dashed #0078d4;
+            border-radius: 10px;
+            padding: 48px 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #f8faff;
+        }
+        .drop-zone:hover, .drop-zone.drag-over {
+            background: #e8f0fe;
+            border-color: #005a9e;
+        }
+        .drop-zone svg {
+            width: 48px; height: 48px;
+            fill: #0078d4;
+            margin-bottom: 12px;
+        }
+        .drop-zone h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .drop-zone p {
+            font-size: 13px;
+            color: #666;
+        }
+        .file-input { display: none; }
+
+        .file-selected {
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .file-selected.show { display: flex; }
+        .file-selected .file-name {
+            font-weight: 500;
+            color: #2e7d32;
+        }
+        .file-selected .file-size {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 20px;
+        }
+        .btn-primary {
+            background: #0078d4;
+            color: white;
+        }
+        .btn-primary:hover { background: #005a9e; }
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .btn-success {
+            background: #2e7d32;
+            color: white;
+        }
+        .btn-success:hover { background: #1b5e20; }
+
+        /* Progress */
+        .progress-card {
+            background: white;
+            border-radius: 12px;
+            padding: 32px 40px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-top: 24px;
+            display: none;
+        }
+        .progress-card.show { display: block; }
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #0078d4, #00b4d8);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        .progress-bar.indeterminate {
+            width: 30%;
+            animation: indeterminate 1.5s infinite ease-in-out;
+        }
+        @keyframes indeterminate {
+            0% { margin-left: 0; }
+            50% { margin-left: 70%; }
+            100% { margin-left: 0; }
+        }
+        .status-text {
+            font-size: 14px;
+            color: #555;
+        }
+        .status-text.error { color: #d32f2f; }
+        .status-text.success { color: #2e7d32; }
+
+        /* Results */
+        .results-card {
+            background: white;
+            border-radius: 12px;
+            padding: 32px 40px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-top: 24px;
+            display: none;
+        }
+        .results-card.show { display: block; }
+        .results-card h2 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: #0078d4;
+        }
+        .stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .stat-box {
+            background: #f8faff;
+            border: 1px solid #e0e8f0;
+            border-radius: 8px;
+            padding: 16px 20px;
+            flex: 1;
+            min-width: 140px;
+            text-align: center;
+        }
+        .stat-box .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0078d4;
+        }
+        .stat-box .stat-label {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+        .entity-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .entity-tag {
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .entity-tag.person { background: #e3f2fd; color: #1565c0; }
+        .entity-tag.email { background: #fce4ec; color: #c62828; }
+        .entity-tag.phone { background: #e8f5e9; color: #2e7d32; }
+        .entity-tag.ssn { background: #fff3e0; color: #e65100; }
+        .entity-tag.credit { background: #f3e5f5; color: #7b1fa2; }
+        .entity-tag.address { background: #e0f7fa; color: #00695c; }
+        .entity-tag.date { background: #f1f8e9; color: #558b2f; }
+        .entity-tag.ip { background: #efebe9; color: #4e342e; }
+        .entity-tag.default { background: #f5f5f5; color: #616161; }
+
+        .text-compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .text-panel {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .text-panel-header {
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .text-panel:first-child .text-panel-header {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .text-panel:last-child .text-panel-header {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .text-panel-body {
+            padding: 16px;
+            font-size: 13px;
+            line-height: 1.7;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+
+        .download-area {
+            text-align: center;
+            padding-top: 8px;
+        }
+
+        @media (max-width: 700px) {
+            .text-compare { grid-template-columns: 1fr; }
+            .stats { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>PII Detection & Anonymization</h1>
+        <p>Upload a document to detect and anonymize personally identifiable information</p>
+    </div>
+
+    <div class="container">
+        <!-- Upload Card -->
+        <div class="upload-card" id="uploadCard">
+            <div class="drop-zone" id="dropZone">
+                <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+                <h3>Drag & Drop your file here</h3>
+                <p>or click to browse — Supports TXT, PDF, DOCX</p>
+            </div>
+            <input type="file" class="file-input" id="fileInput" accept=".txt,.pdf,.docx">
+
+            <div class="file-selected" id="fileSelected">
+                <div>
+                    <span class="file-name" id="fileName"></span>
+                    <span class="file-size" id="fileSize"></span>
+                </div>
+                <button class="btn btn-primary" id="uploadBtn" onclick="uploadFile()">Upload & Anonymize</button>
+            </div>
+        </div>
+
+        <!-- Progress Card -->
+        <div class="progress-card" id="progressCard">
+            <h3>Processing...</h3>
+            <div class="progress-bar-container">
+                <div class="progress-bar indeterminate" id="progressBar"></div>
+            </div>
+            <p class="status-text" id="statusText">Uploading document...</p>
+        </div>
+
+        <!-- Results Card -->
+        <div class="results-card" id="resultsCard">
+            <h2>Anonymization Complete</h2>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="entitiesCount">0</div>
+                    <div class="stat-label">PII Entities Found</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="processTime">0s</div>
+                    <div class="stat-label">Processing Time</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="textLength">0</div>
+                    <div class="stat-label">Characters Processed</div>
+                </div>
+            </div>
+
+            <div id="entityTags" class="entity-tags"></div>
+
+            <div class="text-compare">
+                <div class="text-panel">
+                    <div class="text-panel-header">Original Text</div>
+                    <div class="text-panel-body" id="originalText"></div>
+                </div>
+                <div class="text-panel">
+                    <div class="text-panel-header">Anonymized Text</div>
+                    <div class="text-panel-body" id="anonymizedText"></div>
+                </div>
+            </div>
+
+            <div class="download-area">
+                <a id="downloadLink" class="btn btn-success" style="text-decoration:none;">
+                    &#x2B07; Download Anonymized File
+                </a>
+                <button class="btn btn-primary" onclick="resetUI()" style="margin-left:12px;">
+                    Upload Another File
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileSelected = document.getElementById('fileSelected');
+        const uploadBtn = document.getElementById('uploadBtn');
+        let selectedFile = null;
+
+        // Drag & drop
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            if (e.dataTransfer.files.length) selectFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length) selectFile(fileInput.files[0]);
+        });
+
+        function selectFile(file) {
+            const allowed = ['.txt', '.pdf', '.docx'];
+            const ext = '.' + file.name.split('.').pop().toLowerCase();
+            if (!allowed.includes(ext)) {
+                alert('Unsupported file type. Please upload TXT, PDF, or DOCX.');
+                return;
+            }
+            selectedFile = file;
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = ` (${(file.size / 1024).toFixed(1)} KB)`;
+            fileSelected.classList.add('show');
+        }
+
+        async function uploadFile() {
+            if (!selectedFile) return;
+            uploadBtn.disabled = true;
+
+            // Show progress
+            document.getElementById('progressCard').classList.add('show');
+            document.getElementById('resultsCard').classList.remove('show');
+            const statusText = document.getElementById('statusText');
+            statusText.className = 'status-text';
+            statusText.textContent = 'Uploading document...';
+
+            try {
+                // Upload
+                const formData = new FormData();
+                formData.append('file', selectedFile);
+                const uploadRes = await fetch('/upload', { method: 'POST', body: formData });
+                if (!uploadRes.ok) throw new Error('Upload failed: ' + (await uploadRes.text()));
+                const uploadData = await uploadRes.json();
+                const jobId = uploadData.job_id;
+
+                statusText.textContent = 'Processing document...';
+
+                // Poll for status
+                let result = null;
+                while (true) {
+                    await new Promise(r => setTimeout(r, 1500));
+                    const statusRes = await fetch(`/status/${jobId}`);
+                    const statusData = await statusRes.json();
+                    statusText.textContent = statusData.message || 'Processing...';
+
+                    if (statusData.status === 'completed') {
+                        const resultRes = await fetch(`/result/${jobId}`);
+                        result = await resultRes.json();
+                        break;
+                    } else if (statusData.status === 'failed') {
+                        throw new Error(statusData.message || 'Processing failed');
+                    }
+                }
+
+                // Show results
+                showResults(result, jobId);
+
+            } catch (err) {
+                statusText.textContent = 'Error: ' + err.message;
+                statusText.className = 'status-text error';
+            } finally {
+                uploadBtn.disabled = false;
+            }
+        }
+
+        const tagClassMap = {
+            'Person': 'person', 'Email': 'email', 'PhoneNumber': 'phone',
+            'USSocialSecurityNumber': 'ssn', 'CreditCardNumber': 'credit',
+            'Address': 'address', 'DateTime': 'date', 'IPAddress': 'ip'
+        };
+
+        function showResults(result, jobId) {
+            document.getElementById('progressCard').classList.remove('show');
+            document.getElementById('resultsCard').classList.add('show');
+
+            document.getElementById('entitiesCount').textContent = result.detected_entities.length;
+            document.getElementById('processTime').textContent = result.processing_time_seconds.toFixed(2) + 's';
+            document.getElementById('textLength').textContent = result.original_text.length;
+
+            // Entity tags
+            const tagsContainer = document.getElementById('entityTags');
+            tagsContainer.innerHTML = '';
+            const seen = new Set();
+            result.detected_entities.forEach(e => {
+                const key = e.category + ':' + e.text;
+                if (seen.has(key)) return;
+                seen.add(key);
+                const cls = tagClassMap[e.category] || 'default';
+                const tag = document.createElement('span');
+                tag.className = `entity-tag ${cls}`;
+                tag.textContent = `${e.category}: ${e.text}`;
+                tagsContainer.appendChild(tag);
+            });
+
+            // Text panels
+            document.getElementById('originalText').textContent = result.original_text;
+            document.getElementById('anonymizedText').textContent = result.anonymized_text;
+
+            // Download link
+            const downloadLink = document.getElementById('downloadLink');
+            downloadLink.href = `/download/${jobId}`;
+        }
+
+        function resetUI() {
+            selectedFile = null;
+            fileInput.value = '';
+            fileSelected.classList.remove('show');
+            document.getElementById('progressCard').classList.remove('show');
+            document.getElementById('resultsCard').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

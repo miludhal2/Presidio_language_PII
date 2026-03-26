@@ -1,0 +1,17 @@
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs
+logs/
+
+# Uploads (user uploaded files)
+uploads/
+
+# Output and results
+output/
+results/

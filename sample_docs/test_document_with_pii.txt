@@ -1,0 +1,58 @@
+Sample Document for PII Detection Testing
+
+This document contains various types of Personally Identifiable Information (PII) 
+that will be detected and anonymized by the POC system.
+
+Personal Information:
+- Full Name: John Michael Smith
+- Email Address: john.smith@email.com
+- Alternative Email: j.smith.work@company.org
+- Phone Number: (555) 123-4567
+- Mobile: 555-987-6543
+
+Address Information:
+- Home Address: 123 Main Street, Apartment 4B, New York, NY 10001
+- Work Address: 456 Business Blvd, Suite 200, Los Angeles, CA 90210
+
+Financial Information:
+- Social Security Number: 123-45-6789
+- Credit Card: 4532 1234 5678 9012
+- Bank Account: Account #987654321 at First National Bank
+
+Professional Information:
+- Company: Acme Corporation
+- Employee ID: EMP-2023-1001
+- Direct Manager: Sarah Johnson (s.johnson@acme.com)
+
+Additional PII Examples:
+- Date of Birth: March 15, 1985
+- Driver's License: DL-123456789 (State of California)
+- Passport Number: US123456789
+- Medical Record: Patient #MR-789123
+- IP Address: 192.168.1.100
+- Website URLs: https://personal-blog.com/john-smith
+
+Meeting Notes:
+Yesterday I met with Dr. Patricia Williams at 2:30 PM to discuss the project.
+She can be reached at p.williams@hospital.org or by calling 555-234-5678.
+The meeting location was at 789 Medical Center Drive, Room 301.
+
+Contract Information:
+This agreement is between the parties John Smith (SSN: 987-65-4321) and 
+ABC Services Inc. Payment should be sent to account number 556677889900
+at Second National Bank, routing number 123456789.
+
+Emergency Contact:
+In case of emergency, please contact:
+Jane Smith (spouse) at jane.smith@email.com or 555-555-1234
+Robert Smith (father) at 555-555-5678
+
+This document is designed to test the detection of various PII categories
+including names, addresses, phone numbers, email addresses, SSNs, 
+credit cards, and other sensitive information types.
+
+Expected Processing Result:
+After processing through the PII detection and anonymization system,
+all the personally identifiable information above should be properly
+detected and replaced with appropriate anonymization tokens like
+[PERSON], [EMAIL_ADDRESS], [PHONE_NUMBER], [SSN], etc.

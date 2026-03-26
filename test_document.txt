@@ -1,0 +1,36 @@
+Sample Document for PII Testing
+
+This is a test document containing various types of personally identifiable information (PII) for testing our PII detection and anonymization system.
+
+Personal Information:
+- Name: John Smith
+- Email: john.smith@example.com  
+- Phone: +1 (555) 123-4567
+- Social Security Number: 123-45-6789
+- Credit Card: 4532-1234-5678-9012
+- Date of Birth: January 15, 1985
+- Address: 123 Main Street, Anytown, CA 90210
+
+Professional Information:
+- Employee ID: EMP001234
+- Department: Information Technology
+- Manager: Sarah Johnson (sarah.johnson@company.com)
+
+Additional PII:
+- Driver's License: D1234567
+- Passport Number: 123456789
+- IP Address: 192.168.1.100
+- Bank Account: 9876543210
+
+This document should trigger detection of multiple PII entity types including:
+- Person names
+- Email addresses  
+- Phone numbers
+- Social security numbers
+- Credit card numbers
+- Addresses
+- Dates
+- IP addresses
+- Financial account numbers
+
+Use this document to test the complete PII detection and anonymization workflow.
